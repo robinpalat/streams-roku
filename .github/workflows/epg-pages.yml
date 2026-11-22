@@ -141,7 +141,6 @@ jobs:
                   assert ctype == "application/json", (name, ctype)
                   data = response.read()
               value = json.loads(data)
-              cache[name] = value
               return value
 
           manifest = fetch("latest.json")
