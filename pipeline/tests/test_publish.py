@@ -147,8 +147,15 @@ class PublishTests(unittest.TestCase):
                 prepare(bad, dest, previous=dest)
             self.assertEqual((dest / "real" / "latest.json").read_bytes(), before)
 
+    def test_legitimate_url_with_home_path_is_allowed(self):
+        _assert_no_sensitive({
+            "channels": {"A": {"icon": "https://cdn.example/home/televisions/a.png"}}
+        })
+
     def test_sensitive_values_are_rejected(self):
         for value in [
+            {"path": "/home/robin/private.json"},
+            {"note": "file:///home/robin/private.json"},
             {"streamMap": {"https://private.example/a.m3u8": "A"}},
             {"token": "secret"},
             {"nested": [{"note": "http://192.168.1.7:8001/real/"}]},

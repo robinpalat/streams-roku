@@ -24,6 +24,7 @@ class Channel:
     tvg_id: str = ""
     tvg_name: str = ""
     logo_url: str = ""
+    country: str = ""
 
     def as_dict(self) -> dict:
         return {
@@ -35,6 +36,7 @@ class Channel:
             "tvgId": self.tvg_id,
             "tvgName": self.tvg_name,
             "logoUrl": self.logo_url,
+            "country": self.country,
         }
 
 
@@ -60,6 +62,16 @@ def get_attr(line: str, key: str) -> str:
     return line[start:end]
 
 
+def country_from_tvg_id(tvg_id: str) -> str:
+    if not tvg_id:
+        return ""
+    base = tvg_id.split("@", 1)[0]
+    if "." not in base:
+        return ""
+    code = base.rsplit(".", 1)[-1].lower()
+    return code if len(code) == 2 and code.isalpha() else ""
+
+
 def norm_path(value: str) -> str:
     value = value.strip().replace("\\", "/").replace(" / ", "/")
     return value.strip("/")
@@ -69,7 +81,7 @@ def parse_m3u(text: str) -> list[Channel]:
     out: list[Channel] = []
     if not text:
         return out
-    name = group = subs = tvg_id = tvg_name = logo_url = ""
+    name = group = subs = tvg_id = tvg_name = logo_url = country = ""
     have = False
     for raw in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
         line = raw.strip()
@@ -83,13 +95,15 @@ def parse_m3u(text: str) -> list[Channel]:
             tvg_id = get_attr(line, "tvg-id")
             tvg_name = get_attr(line, "tvg-name")
             logo_url = get_attr(line, "tvg-logo")
+            country = country_from_tvg_id(tvg_id)
             have = True
         elif not line.startswith("#"):
             if not have or not name:
                 name = line
             out.append(Channel(name=name, group=group, url=line, subs=subs,
-                               tvg_id=tvg_id, tvg_name=tvg_name, logo_url=logo_url))
-            name = group = subs = tvg_id = tvg_name = logo_url = ""
+                               tvg_id=tvg_id, tvg_name=tvg_name, logo_url=logo_url,
+                               country=country))
+            name = group = subs = tvg_id = tvg_name = logo_url = country = ""
             have = False
     return out
 

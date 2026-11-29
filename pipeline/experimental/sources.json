@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "id": "imjh",
+      "site": "i.mjh.nz",
+      "channels": "pipeline/experimental/channels/imjh.xml",
+      "enabled": true,
+      "priority": 10,
+      "batch": "existing",
+      "languages": [
+        "en",
+        "es",
+        "fr",
+        "pt",
+        "de",
+        "it"
+      ],
+      "timeout": 15000,
+      "runTimeout": 900,
+      "maxConnections": 2,
+      "status": "configured",
+      "notes": "Pluto/Plex/Roku/i.mjh feeds",
+      "channelCount": 2332,
+      "languageCounts": {
+        "en": 1541,
+        "es": 434,
+        "fr": 159,
+        "da": 12,
+        "de": 44,
+        "it": 37,
+        "no": 13,
+        "pt": 72,
+        "sv": 20
+      }
+    },
+    {
+      "id": "mi",
+      "site": "mi.tv",
+      "channels": "pipeline/experimental/channels/mi.xml",
+      "enabled": true,
+      "priority": 15,
+      "batch": "existing",
+      "languages": [
+        "es",
+        "pt"
+      ],
+      "timeout": 15000,
+      "runTimeout": 900,
+      "maxConnections": 2,
+      "status": "configured",
+      "notes": "Existing source expanded to exact IDs",
+      "channelCount": 309,
+      "languageCounts": {
+        "es": 218,
+        "pt": 90,
+        "en": 1
+      }
+    },
+    {
+      "id": "gatotv",
+      "site": "gatotv.com",
+      "channels": "pipeline/experimental/channels/gatotv.xml",
+      "enabled": true,
+      "priority": 20,
+      "batch": "existing",
+      "languages": [
+        "es"
+      ],
+      "timeout": 15000,
+      "runTimeout": 900,
+      "maxConnections": 2,
+      "status": "configured",
+      "notes": "Existing source expanded to exact IDs",
+      "channelCount": 211,
+      "languageCounts": {
+        "es": 211
+      }
+    },
+    {
+      "id": "teleboy",
+      "site": "teleboy.ch",
+      "channels": "pipeline/experimental/channels/teleboy.xml",
+      "enabled": true,
+      "priority": 25,
+      "batch": "existing",
+      "languages": [
+        "de",
+        "it",
+        "en",
+        "fr"
+      ],
+      "timeout": 15000,
+      "runTimeout": 900,
+      "maxConnections": 2,
+      "status": "configured",
+      "notes": "Existing source expanded to exact IDs",
+      "channelCount": 175,
+      "languageCounts": {
+        "de": 64,
+        "en": 29,
+        "it": 38,
+        "fr": 35,
+        "pt": 4,
+        "es": 3,
+        "kr": 1,
+        "ja": 1
+      }
+    },
+    {
+      "id": "pluto",
+      "site": "pluto.tv",
+      "channels": "pipeline/experimental/channels/pluto.xml",
+      "enabled": true,
+      "priority": 30,
+      "batch": "new1",
+      "languages": [
+        "en",
+        "es",
+        "pt",
+        "de",
+        "it",
+        "fr"
+      ],
+      "timeout": 15000,
+      "runTimeout": 900,
+      "maxConnections": 2,
+      "status": "configured",
+      "notes": "New candidate; terms review pending",
+      "channelCount": 589,
+      "languageCounts": {
+        "pt": 71,
+        "en": 272,
+        "de": 44,
+        "da": 14,
+        "es": 95,
+        "fr": 33,
+        "it": 30,
+        "no": 11,
+        "sv": 19
+      }
+    },
+    {
+      "id": "tvblue",
+      "site": "tv.blue.ch",
+      "channels": "pipeline/experimental/channels/tvblue.xml",
+      "enabled": true,
+      "priority": 35,
+      "batch": "new1",
+      "languages": [
+        "de",
+        "fr",
+        "en",
+        "it"
+      ],
+      "timeout": 15000,
+      "runTimeout": 900,
+      "maxConnections": 2,
+      "status": "configured",
+      "notes": "New candidate; terms review pending",
+      "channelCount": 285,
+      "languageCounts": {
+        "fr": 85,
+        "en": 40,
+        "de": 81,
+        "it": 62,
+        "es": 9,
+        "ro": 1,
+        "pt": 5,
+        "tr": 1,
+        "hr": 1
+      }
+    },
+    {
+      "id": "sky",
+      "site": "sky.com",
+      "channels": "pipeline/experimental/channels/sky.xml",
+      "enabled": true,
+      "priority": 40,
+      "batch": "new2",
+      "languages": [
+        "en",
+        "de",
+        "it"
+      ],
+      "timeout": 15000,
+      "runTimeout": 900,
+      "maxConnections": 2,
+      "status": "configured",
+      "notes": "New candidate; terms review pending",
+      "channelCount": 325,
+      "languageCounts": {
+        "de": 150,
+        "en": 80,
+        "it": 95
+      }
+    },
+    {
+      "id": "plex",
+      "site": "plex.tv",
+      "channels": "pipeline/experimental/channels/plex.xml",
+      "enabled": true,
+      "priority": 45,
+      "batch": "new2",
+      "languages": [
+        "en",
+        "es",
+        "fr",
+        "de",
+        "pt",
+        "it"
+      ],
+      "timeout": 15000,
+      "runTimeout": 900,
+      "maxConnections": 2,
+      "status": "configured",
+      "notes": "New candidate; terms review pending",
+      "channelCount": 408,
+      "languageCounts": {
+        "en": 321,
+        "es": 46,
+        "de": 10,
+        "pt": 7,
+        "fr": 17,
+        "it": 6,
+        "nl": 1
+      }
+    }
+  ]
+}

@@ -54,6 +54,23 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("grabber-status.json", self.text)
         self.assertIn("actions/upload-artifact@", self.text)
 
+    def test_schedule_publishes_limited_and_legacy_is_manual_only(self):
+        self.assertIn("epg_variant", self.text)
+        self.assertIn("default: limited", self.text)
+        limited_condition = "github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.epg_variant == 'limited')"
+        self.assertGreaterEqual(self.text.count(limited_condition), 5)
+        self.assertIn("pipeline.universe", self.text)
+        self.assertIn("pipeline.experimental.prepare_sources", self.text)
+        self.assertIn("pipeline.experimental.run_sources", self.text)
+        self.assertIn("pipeline.experimental.consolidate", self.text)
+        self.assertIn("pipeline.experimental.stage5", self.text)
+        self.assertNotIn("pipeline/publication/epg_limited.json", self.text)
+        self.assertNotIn("github.event_name == 'workflow_dispatch' && inputs.epg_variant == 'legacy'", self.text)
+
+    def test_legacy_cannot_run_on_schedule(self):
+        self.assertNotIn("inputs.epg_variant == 'legacy'", self.text)
+        self.assertIn("github.event_name == 'schedule'", self.text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -173,7 +173,9 @@ def _assert_no_sensitive(value, path: str = "") -> None:
             _assert_no_sensitive(child, f"{path}[{index}]")
     elif isinstance(value, str):
         low = value.lower()
-        for marker in ("http://192.168.", "http://127.", "http://localhost", "file://", "/home/"):
+        if low.startswith(("file://", "/home/")):
+            raise PublicationError(f"private location in public artifact: {path}")
+        for marker in ("http://192.168.", "http://127.", "http://localhost"):
             if marker in low:
                 raise PublicationError(f"private location in public artifact: {path}")
 

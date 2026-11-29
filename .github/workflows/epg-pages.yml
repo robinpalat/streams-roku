@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
+    inputs:
+      epg_variant:
+        description: "EPG variant to publish"
+        required: true
+        default: limited
+        type: choice
+        options:
+          - limited
+          - legacy
 
 permissions:
   contents: read
@@ -76,6 +85,41 @@ jobs:
           python3 -m pipeline.build \
             --config pipeline/out/sources.generated.json \
             --out pipeline/out
+          python3 -m pipeline.validate --out pipeline/out/real
+
+      - name: Build canonical EPG universe
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.epg_variant == 'limited')
+        run: python3 -m pipeline.universe
+
+      - name: Prepare experimental EPG channels
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.epg_variant == 'limited')
+        run: |
+          python3 -m pipeline.experimental.prepare_sources \
+            --epg-repo "$RUNNER_TEMP/iptv-org-epg"
+
+      - name: Run experimental EPG sources
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.epg_variant == 'limited')
+        run: |
+          python3 -m pipeline.experimental.run_sources \
+            --epg-repo "$RUNNER_TEMP/iptv-org-epg" \
+            --max-concurrency 1 --attempts 1
+
+      - name: Consolidate experimental EPG
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.epg_variant == 'limited')
+        run: python3 -m pipeline.experimental.consolidate
+
+      - name: Prepare limited EPG variant
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.epg_variant == 'limited')
+        run: |
+          python3 -m pipeline.experimental.stage5 \
+            --epg pipeline/experimental/out/epg.json \
+            --universe pipeline/out/epg_universe.json \
+            --catalog pipeline/out/real/catalog.json \
+            --coverage pipeline/out/real/coverage.json \
+            --m3u "" \
+            --out pipeline/out/real \
+            --public "" \
+            --catalog-only
           python3 -m pipeline.validate --out pipeline/out/real
 
       - name: Upload grabber diagnostics

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "catalogs": [
+    {
+      "code": "spa",
+      "name": "Español",
+      "url": "https://iptv-org.github.io/iptv/languages/spa.m3u"
+    },
+    {
+      "code": "por",
+      "name": "Portugués",
+      "url": "https://iptv-org.github.io/iptv/languages/por.m3u"
+    },
+    {
+      "code": "eng",
+      "name": "Inglés",
+      "url": "https://iptv-org.github.io/iptv/languages/eng.m3u"
+    },
+    {
+      "code": "fra",
+      "name": "Francés",
+      "url": "https://iptv-org.github.io/iptv/languages/fra.m3u"
+    },
+    {
+      "code": "ita",
+      "name": "Italiano",
+      "url": "https://iptv-org.github.io/iptv/languages/ita.m3u"
+    },
+    {
+      "code": "deu",
+      "name": "Alemán",
+      "url": "https://iptv-org.github.io/iptv/languages/deu.m3u"
+    }
+  ]
+}

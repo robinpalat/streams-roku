@@ -11,6 +11,7 @@ class M3UTests(unittest.TestCase):
         self.assertEqual(item.tvg_name, "Alpha")
         self.assertEqual(item.logo_url, "https://x/a.png")
         self.assertEqual(item.group, "News")
+        self.assertEqual(item.country, "us")
 
     def test_empty_and_html(self):
         self.assertFalse(validate_m3u("").ok)
