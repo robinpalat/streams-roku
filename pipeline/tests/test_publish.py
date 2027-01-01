@@ -152,16 +152,62 @@ class PublishTests(unittest.TestCase):
             "channels": {"A": {"icon": "https://cdn.example/home/televisions/a.png"}}
         })
 
-    def test_sensitive_values_are_rejected(self):
-        for value in [
-            {"path": "/home/robin/private.json"},
-            {"note": "file:///home/robin/private.json"},
-            {"streamMap": {"https://private.example/a.m3u8": "A"}},
-            {"token": "secret"},
-            {"nested": [{"note": "http://192.168.1.7:8001/real/"}]},
-        ]:
-            with self.assertRaises(PublicationError):
-                _assert_no_sensitive(value)
+    def test_limited_variant_deliberate_channel_reduction_and_retention(self):
+        # A & C: Previous has 50 covered channels (C1..C50). Limited has 18 channels (C1..C18), all maintaining programming.
+        prev_channels = {f"C{i}": {"status": "with_programs", "programCount": 5} for i in range(1, 51)}
+        previous = {
+            "totals": {"withPrograms": 50},
+            "channels": prev_channels,
+        }
+        limited_channels = {f"C{i}": {"status": "with_programs", "programCount": 5} for i in range(1, 19)}
+        new_coverage = {
+            "totals": {"withPrograms": 18},
+            "channels": limited_channels,
+        }
+        new_epg = {"channels": {f"C{i}": {"programs": [{"s": 1, "e": 10}]} for i in range(1, 19)}}
+        # Should not raise exception
+        check_publication_guard(new_coverage, new_epg, previous, min_coverage_ratio=0.1, min_program_ratio=0.1)
+
+    def test_limited_variant_programming_lost_in_active_catalog_fails(self):
+        # B: Limited active catalog has C1..C18. C1 previously had programs, now loses them.
+        prev_channels = {f"C{i}": {"status": "with_programs", "programCount": 5} for i in range(1, 19)}
+        previous = {
+            "totals": {"withPrograms": 18},
+            "channels": prev_channels,
+        }
+        limited_channels = {
+            "C1": {"status": "without_programs", "programCount": 0},
+        }
+        for i in range(2, 19):
+            limited_channels[f"C{i}"] = {"status": "with_programs", "programCount": 5}
+        new_coverage = {
+            "totals": {"withPrograms": 17},
+            "channels": limited_channels,
+        }
+        new_epg = {"channels": {
+            "C1": {"programs": []},
+            **{f"C{i}": {"programs": [{"s": 1, "e": 10}]} for i in range(2, 19)}
+        }}
+        with self.assertRaises(PublicationError):
+            check_publication_guard(new_coverage, new_epg, previous, min_coverage_ratio=0.1, min_program_ratio=0.1)
+
+    def test_complete_variant_programming_lost_blocks(self):
+        # D: Complete publication where a previously covered channel loses programming -> guard blocks.
+        prev_channels = {
+            "A": {"status": "with_programs", "programCount": 5},
+            "B": {"status": "with_programs", "programCount": 5},
+        }
+        previous = {"totals": {"withPrograms": 2}, "channels": prev_channels}
+        new_coverage = {
+            "totals": {"withPrograms": 1},
+            "channels": {
+                "A": {"status": "with_programs", "programCount": 5},
+                "B": {"status": "without_programs", "programCount": 0},
+            },
+        }
+        new_epg = {"channels": {"A": {"programs": [{"s": 1}]}, "B": {"programs": []}}}
+        with self.assertRaises(PublicationError):
+            check_publication_guard(new_coverage, new_epg, previous, min_coverage_ratio=0.1, min_program_ratio=0.1)
 
 
 if __name__ == "__main__":

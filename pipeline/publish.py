@@ -132,11 +132,17 @@ def check_publication_guard(new_coverage: dict, new_epg: dict, previous: dict | 
         raise PublicationError("generation is empty: no channels/programmes")
     if not previous:
         return
-    old_totals = previous.get("totals") or {}
-    old_with = int(old_totals.get("withPrograms") or 0)
-    old_program_count = 0
-    for ch in (previous.get("channels") or {}).values():
-        old_program_count += int((ch or {}).get("programCount") or 0)
+
+    active_catalog_ids = set((new_coverage.get("channels") or {}).keys())
+    prev_channels = previous.get("channels") or {}
+    filtered_prev_channels = {
+        cid: ch for cid, ch in prev_channels.items()
+        if not active_catalog_ids or cid in active_catalog_ids
+    }
+
+    old_with = sum(1 for ch in filtered_prev_channels.values() if (ch or {}).get("status") == "with_programs")
+    old_program_count = sum(int((ch or {}).get("programCount") or 0) for ch in filtered_prev_channels.values())
+
     if old_with > 0 and new_with < old_with * min_coverage_ratio:
         raise PublicationError(
             f"coverage regression: withPrograms {new_with} < {old_with} * {min_coverage_ratio}"
@@ -146,7 +152,7 @@ def check_publication_guard(new_coverage: dict, new_epg: dict, previous: dict | 
             f"programme regression: {new_programs} < {old_program_count} * {min_program_ratio}"
         )
     old_ids = {
-        cid for cid, ch in (previous.get("channels") or {}).items()
+        cid for cid, ch in filtered_prev_channels.items()
         if (ch or {}).get("status") == "with_programs"
     }
     new_ids = {
