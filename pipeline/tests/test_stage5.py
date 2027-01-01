@@ -116,6 +116,28 @@ class Stage5Tests(unittest.TestCase):
             self.assertEqual(sorted(public_epg["channels"]), ["A", "B"])
             self.assertTrue((root / "public" / "index.html").exists())
 
+    def test_strict_validations_and_guards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Invalid program timestamp
+            epg = {
+                "schema": 1,
+                "version": "v",
+                "generatedAt": NOW,
+                "windowStart": NOW - 10,
+                "windowEnd": NOW + 10,
+                "channels": {
+                    "A": {"name": "A", "programCount": 1, "programs": [{"s": -1, "t": "A"}]}
+                },
+            }
+            (root / "epg.json").write_text(json.dumps(epg))
+            (root / "universe.json").write_text("{}")
+            (root / "catalog.json").write_text('{"channels": {"A": {"channel": "A", "name": "A"}}}')
+            (root / "coverage.json").write_text('{"channels": {}}')
+            with self.assertRaises(ValueError):
+                build(root / "epg.json", root / "universe.json", root / "catalog.json",
+                      root / "coverage.json", None, root / "out", None, 400_000, NOW, True)
+
 
 if __name__ == "__main__":
     unittest.main()

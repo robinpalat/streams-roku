@@ -62,6 +62,34 @@ def validate_epg_freshness(epg: dict, now: int, max_age: int = 6 * 3600) -> None
         raise ValueError(f"EPG snapshot is stale: {age}s > {max_age}s")
 
 
+def validate_epg_contract_and_programs(epg: dict, catalog: dict | None = None, catalog_only: bool = False) -> None:
+    if epg.get("schema") != 1:
+        raise ValueError("EPG schema != 1")
+    channels = epg.get("channels")
+    if not isinstance(channels, dict):
+        raise ValueError("EPG channels missing or not a dict")
+    if catalog_only and catalog is not None:
+        wanted = set((catalog.get("channels") or {}).keys())
+        extra = set(channels.keys()) - wanted
+        if extra:
+            raise ValueError(f"Limited EPG contains channels outside active catalog: {extra}")
+    for cid, channel in channels.items():
+        if not isinstance(channel, dict):
+            raise ValueError(f"Channel {cid} is not a dict")
+        programs = channel.get("programs", [])
+        if not isinstance(programs, list):
+            raise ValueError(f"Channel {cid} programs is not a list")
+        for prog in programs:
+            if not isinstance(prog, dict):
+                raise ValueError(f"Channel {cid}: program is not a dict")
+            s = prog.get("s")
+            if s is None or not isinstance(s, int) or s <= 0:
+                raise ValueError(f"Channel {cid}: program missing or invalid start timestamp {s}")
+            e = prog.get("e")
+            if e is not None and (not isinstance(e, int) or e <= s):
+                raise ValueError(f"Channel {cid}: program invalid end timestamp {e} <= start {s}")
+
+
 def epg_version(epg: dict, recompute: bool = False) -> str:
     version = str(epg.get("version") or "")
     if version and not recompute:
@@ -187,6 +215,8 @@ def build(source_epg: Path, universe_path: Path | None, catalog_path: Path,
         epg["channels"] = {cid: channel for cid, channel in (epg.get("channels") or {}).items() if cid in wanted}
         epg["version"] = epg_version(epg, recompute=True)
 
+    validate_epg_contract_and_programs(epg, catalog, catalog_only)
+
     old_coverage = read_json(coverage_path)
     if m3u_path and m3u_path.exists():
         items = parse_m3u(m3u_path.read_text(encoding="utf-8", errors="replace"))
@@ -215,6 +245,8 @@ def build(source_epg: Path, universe_path: Path | None, catalog_path: Path,
     catalog_hash = sha(catalog_bytes)
 
     shards = split_epg(epg, max_shard)
+    if catalog_only and len(shards) > 1:
+        raise ValueError("Limited EPG generated shards")
     version = epg_version(epg)
     epg_files = []
     for name, shard in shards:
